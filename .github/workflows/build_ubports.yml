@@ -1,0 +1,35 @@
+name: UBPorts Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git wget
+
+      - name: Clone UBPorts repo
+        run: |
+          git clone https://gitlab.com/ubports/porting/community-ports/android12/rabbit-r1/rabbit-r1
+
+      - name: Download helper build script
+        run: |
+          cd rabbit-r1
+          wget https://raw.githubusercontent.com/techyminati/ubports-helper-script/refs/heads/main/build_ut.sh
+          chmod +x build_ut.sh
+
+      - name: Run build
+        run: |
+          cd rabbit-r1
+          ./build_ut.sh
+
+      - name: Upload Build ZIPs
+        uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-touch-builds
+          path: rabbit-r1/out/*.zip
